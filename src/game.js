@@ -28,7 +28,7 @@ export default class Game {
 
         this.state = "menu";
 
-        this.roundLength = 60;
+        this.roundLength;
         this.roundStart = 0;
         this.timeLeft = this.roundLength;
 
@@ -46,10 +46,18 @@ export default class Game {
             this.renderer.render(this.scene, this.camera);
         });
 
-        this.ui.playBtn.addEventListener("click", () => this.play());
+        this.ui.play30Btn.addEventListener("click", () => {
+            this.play();
+            this.roundLength = 30;
+        });
+        this.ui.play60Btn.addEventListener("click", () => {
+            this.play();
+            this.roundLength = 60;
+        });
         this.ui.restartBtn.addEventListener("click", () => this.play());
         this.ui.resumeBtn.addEventListener("click", () => this.resume());
         this.ui.quitBtn.addEventListener("click", () => this.setState("menu"));
+        this.ui.toMainMenu.addEventListener("click", () => this.setState("menu"));
         this.controls.addEventListener("unlock", () => {
             if (this.state === "playing") this.pause();
         });

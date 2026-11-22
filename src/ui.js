@@ -5,13 +5,15 @@ export default class UI {
             paused: document.getElementById("paused"),
             gameover: document.getElementById("game-over")
         };
-        this.playBtn = document.getElementById("play");
+        this.play30Btn = document.getElementById("play-30");
+        this.play60Btn = document.getElementById("play-60");
         this.restartBtn = document.getElementById("restart");
         this.finalScore = document.getElementById("final-score");
         this.timeEl = document.getElementById("time");
         this.hud = document.getElementById("hud");
         this.resumeBtn = document.getElementById("resume");
         this.quitBtn = document.getElementById("quit");
+        this.toMainMenu = document.getElementById("to-main-menu");
     }
 
     show(state) {
