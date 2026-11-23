@@ -32,6 +32,10 @@ export default class Game {
         this.roundStart = 0;
         this.timeLeft = this.roundLength;
 
+        this.shotsFired = 0;
+        this.shotsHit = 0;
+        this.accuracy = 0;
+
         this.controls = new PointerLockControls(this.camera, this.renderer.domElement);
 
         this.light = new THREE.HemisphereLight(0xffffff, 0x444444, 2);
@@ -82,6 +86,9 @@ export default class Game {
 
     play() {
         this.score = 0;
+        this.shotsFired = 0;
+        this.shotsHit = 0;
+        this.accuracy = 0;
         this.roundStart = performance.now();
         this.timeLeft = this.roundLength;
         this.setState("playing");
@@ -97,9 +104,20 @@ export default class Game {
         this.setState("playing");
         this.controls.lock();
     }
+    
+    calculateAccuracy() {
+        if (this.shotsFired === 0) return 0;
+        return this.shotsHit / this.shotsFired * 100;
+    }
+
+    calculatePrecisionScore() {
+        if (this.shotsFired === 0) return 0;
+        return (this.score / (this.shotsFired * 100)) * 100;
+    }
 
     endRound() {
         this.ui.finalScore.textContent = this.score;
+        this.ui.finalAccuracy.textContent = this.calculateAccuracy().toFixed(2) + '%';
         this.setState("gameover");
         this.controls.unlock();
     }
@@ -119,16 +137,44 @@ export default class Game {
         window.addEventListener("keydown", (e) => {if (e.key === ' ') e.preventDefault();});
     }
 
+    calculateHitPoints(hit) {
+        const target = hit.object;
+
+        // convert the hit point from world space to target local space
+        const localHit = target.worldToLocal(hit.point.clone());
+
+        // target is a circle in the xy plane
+        const distance = Math.sqrt(
+            localHit.x ** 2 + localHit.y ** 2
+        );
+
+        const normalizedDistance = THREE.MathUtils.clamp(
+            distance / this.target.radius,
+            0,
+            1
+        );
+
+        // Quadratic falloff: 50 points at edge, 100 at center
+        const precision = 1 - normalizedDistance ** 2;
+        const points = 50 + 50 * precision;
+
+        return Math.round(points);
+    }
+
     shoot() {
         if (this.state !== "playing") return;
         if (!this.controls.isLocked) return;
 
+        this.shotsFired++;
+
         const hit = this.weapon.shoot(this.targetManager.targets);
 
         if (hit) {
+            const points = this.calculateHitPoints(hit);
+            this.score += points;
+            this.shotsHit++;
             this.targetManager.removeTarget(hit.object);
             this.targetManager.fillTargets();
-            this.score++;
         }
     }
 }

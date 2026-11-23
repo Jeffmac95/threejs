@@ -9,6 +9,8 @@ export default class UI {
         this.play60Btn = document.getElementById("play-60");
         this.restartBtn = document.getElementById("restart");
         this.finalScore = document.getElementById("final-score");
+        this.finalAccuracy = document.getElementById("final-accuracy");
+        this.finalPrecision = document.getElementById("final-precision");
         this.timeEl = document.getElementById("time");
         this.hud = document.getElementById("hud");
         this.resumeBtn = document.getElementById("resume");
