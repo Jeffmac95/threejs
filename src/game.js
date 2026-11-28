@@ -123,6 +123,8 @@ export default class Game {
     }
 
     update() {
+        this.weapon.update();
+        
         if (this.state !== "playing") return;
 
         const elapsed = (performance.now() - this.roundStart) / 1000;
